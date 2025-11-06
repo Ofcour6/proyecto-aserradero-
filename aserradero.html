@@ -1,0 +1,438 @@
+<!-- Chosen Palette: Calm Harmony (Warm neutrals: bg-gray-100, text-gray-800, with a subtle blue accent: bg-blue-600) -->
+<!-- Application Structure Plan: La estructura diseñada es un dashboard temático con navegación fija. El objetivo es permitir al usuario explorar el plan de negocios de forma no lineal. En lugar de un informe estático, el usuario puede saltar a "Estrategia" (SWOT, Porter), "Mercado" (Canales, Precios), o "Productos" (Mix, Proceso). Las interacciones (botones para SWOT) permiten mostrar información compleja en un espacio reducido, mejorando la usabilidad. Esta estructura de "exploración" es superior a la de "lectura" del informe original para la toma de decisiones. -->
+<!-- Visualization & Content Choices:
+- Inicio/KPIs -> Goal: Inform -> Viz: Tarjetas de estadísticas (HTML) -> Interaction: Ninguna -> Justification: Impacto visual inmediato de los objetivos clave.
+- Estrategia/SWOT -> Goal: Organize -> Viz: Bloques de texto (HTML) -> Interaction: Botones JS (F/O/D/A) para mostrar/ocultar texto -> Justification: Interactivo, ahorra espacio, más atractivo que una lista estática.
+- Estrategia/Porter -> Goal: Relationships -> Viz: Diagrama HTML/CSS (Grid) -> Interaction: Ninguna -> Justification: Muestra las 5 fuerzas sin usar SVG/Mermaid.
+- Mercado/Canales -> Goal: Compare (Composition) -> Viz: Gráfico de Donut (Chart.js/Canvas) -> Interaction: Hover -> Justification: Muestra la división B2B/B2C claramente.
+- Mercado/Precios -> Goal: Compare -> Viz: Gráfico de Barras (Chart.js/Canvas) -> Interaction: Hover -> Justification: Visualiza la política de descuentos por volumen.
+- Productos/Mix -> Goal: Compare (Composition) -> Viz: Gráfico de Pie (Chart.js/Canvas) -> Interaction: Hover -> Justification: Muestra el enfoque de la oferta.
+- Proceso/Flujo -> Goal: Organize (Process) -> Viz: Diagrama HTML/CSS (Flexbox) -> Interaction: Ninguna -> Justification: Muestra el flujo de producción linealmente sin SVG/Mermaid.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto Interactivo: Aserradero Kostlin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        html {
+            scroll-padding-top: 6rem; 
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+                max-height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <header class="bg-white shadow-md fixed top-0 left-0 right-0 z-50">
+        <nav class="container mx-auto max-w-6xl px-4">
+            <div class="flex justify-between items-center h-20">
+                <h1 class="text-xl font-bold text-gray-800">Aserradero Kostlin - Proyecto Interactivo</h1>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#inicio" class="text-gray-600 hover:text-blue-600 font-medium">Inicio</a>
+                    <a href="#estrategia" class="text-gray-600 hover:text-blue-600 font-medium">Estrategia</a>
+                    <a href="#mercado" class="text-gray-600 hover:text-blue-600 font-medium">Mercado</a>
+                    <a href="#productos" class="text-gray-600 hover:text-blue-600 font-medium">Productos</a>
+                    <a href="#proceso" class="text-gray-600 hover:text-blue-600 font-medium">Proceso</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto max-w-6xl px-4 pt-24">
+
+        <section id="inicio" class="min-h-screen py-16">
+            <h2 class="text-4xl font-bold text-center mb-4 text-gray-900">Aserradero de Tipo Rollo Finos</h2>
+            <p class="text-xl text-center text-gray-700 max-w-3xl mx-auto mb-12">Una exploración interactiva del plan de negocios, los objetivos estratégicos y el análisis de mercado del proyecto de Erick Kurt Kostlin.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-semibold mb-3 text-gray-900">Misión</h3>
+                    <p class="text-gray-700">Proveer madera aserrada de calidad superior, cumpliendo con los estándares de la industria y las expectativas de los clientes en Misiones, a través de un proceso eficiente y sostenible, generando valor para nuestros clientes, empleados y la comunidad.</p>
+                </div>
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-semibold mb-3 text-gray-900">Visión</h3>
+                    <p class="text-gray-700">Ser el aserradero de referencia en la región para rollos finos, reconocidos por nuestra innovación tecnológica, confiabilidad en la entrega y compromiso con la calidad del producto, expandiendo nuestra presencia en los mercados B2B y B2C.</p>
+                </div>
+            </div>
+            
+            <h3 class="text-3xl font-bold text-center mb-8 text-gray-900">Objetivos Estratégicos (12 Meses)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-blue-600 text-white p-8 rounded-lg shadow-lg text-center">
+                    <div class="text-6xl font-bold">+30%</div>
+                    <div class="text-2xl font-semibold mt-2">Crecimiento en Ventas B2B</div>
+                    <p>(Constructoras, Carpinterías)</p>
+                </div>
+                <div class="bg-gray-800 text-white p-8 rounded-lg shadow-lg text-center">
+                    <div class="text-6xl font-bold">+20%</div>
+                    <div class="text-2xl font-semibold mt-2">Crecimiento en Ventas B2C</div>
+                    <p>(Clientes Particulares, Pedidos Online)</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="estrategia" class="min-h-screen py-16">
+            <h2 class="text-4xl font-bold text-center mb-12 text-gray-900">Análisis Estratégico</h2>
+            
+            <div class="mb-16">
+                <h3 class="text-3xl font-bold text-gray-900 mb-6">Análisis FODA Interactivo</h3>
+                <p class="text-lg text-gray-700 mb-6">El análisis FODA identifica los factores internos y externos clave del proyecto. Haga clic en cada botón para explorar los puntos identificados en el plan de negocios.</p>
+                <div class="flex flex-wrap gap-4 mb-4">
+                    <button class="swot-btn px-6 py-2 rounded-lg font-medium shadow" data-swot="f">Fortalezas</button>
+                    <button class="swot-btn px-6 py-2 rounded-lg font-medium shadow" data-swot="o">Oportunidades</button>
+                    <button class="swot-btn px-6 py-2 rounded-lg font-medium shadow" data-swot="d">Debilidades</button>
+                    <button class="swot-btn px-6 py-2 rounded-lg font-medium shadow" data-swot="a">Amenazas</button>
+                </div>
+                <div class="bg-white p-8 rounded-lg shadow-lg min-h-[200px]">
+                    <ul id="swot-content" class="list-disc list-inside text-gray-700 space-y-2">
+                    </ul>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-3xl font-bold text-gray-900 mb-6">Análisis de las 5 Fuerzas de Porter</h3>
+                <p class="text-lg text-gray-700 mb-8">Este diagrama, construido con HTML/CSS, ilustra las cinco fuerzas competitivas que configuran la industria del aserrío en Misiones y el entorno estratégico del proyecto.</p>
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <div class="grid grid-cols-3 gap-4 text-center">
+                        <div></div>
+                        <div class="border-2 border-blue-600 p-4 rounded-lg bg-blue-50">
+                            <h4 class="font-semibold text-blue-800">Amenaza de Nuevos Entrantes</h4>
+                            <p class="text-sm text-gray-700">Alta inversión inicial, barreras regulatorias.</p>
+                        </div>
+                        <div></div>
+
+                        <div class="border-2 border-blue-600 p-4 rounded-lg bg-blue-50 my-auto">
+                            <h4 class="font-semibold text-blue-800">Poder de Proveedores</h4>
+                            <p class="text-sm text-gray-700">Productores forestales, transporte. Poder medio.</p>
+                        </div>
+                        <div class="border-4 border-red-600 p-6 rounded-lg bg-red-50">
+                            <h4 class="font-bold text-lg text-red-800">Rivalidad Competitiva</h4>
+                            <p class="text-sm text-gray-700">Alta competencia en Misiones. Diferenciación por calidad y servicio.</p>
+                        </div>
+                        <div class="border-2 border-blue-600 p-4 rounded-lg bg-blue-50 my-auto">
+                            <h4 class="font-semibold text-blue-800">Poder de Clientes</h4>
+                            <p class="text-sm text-gray-700">Constructoras (volumen), carpinterías (calidad). Sensibles al precio.</p>
+                        </div>
+
+                        <div></div>
+                        <div class="border-2 border-blue-600 p-4 rounded-lg bg-blue-50">
+                            <h4 class="font-semibold text-blue-800">Amenaza de Sustitutos</h4>
+                            <p class="text-sm text-gray-700">Construcción en seco, WPC, otros materiales.</p>
+                        </div>
+                        <div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="mercado" class="min-h-screen py-16">
+            <h2 class="text-4xl font-bold text-center mb-12 text-gray-900">Análisis de Mercado y Precios</h2>
+            <p class="text-xl text-center text-gray-700 max-w-3xl mx-auto mb-12">El plan se enfoca en un canal B2B principal, complementado por un canal B2C, con una política de precios diseñada para incentivar la compra por volumen.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold text-center text-gray-900 mb-6">Enfoque de Canales de Venta</h3>
+                    <p class="text-gray-700 text-center mb-4">El gráfico de donut muestra la distribución objetivo de las ventas, priorizando el canal B2B (constructoras, carpinterías) para asegurar volumen y estabilidad.</p>
+                    <div class="chart-container">
+                        <canvas id="canalChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold text-center text-gray-900 mb-6">Política de Descuentos por Volumen</h3>
+                    <p class="text-gray-700 text-center mb-4">El gráfico de barras ilustra la política de precios progresiva, ofreciendo descuentos claros para fomentar pedidos de mayor volumen (m³).</p>
+                    <div class="chart-container">
+                        <canvas id="precioChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="productos" class="min-h-screen py-16">
+            <h2 class="text-4xl font-bold text-center mb-12 text-gray-900">Productos y Servicios</h2>
+            <p class="text-xl text-center text-gray-700 max-w-3xl mx-auto mb-12">La oferta se centra en productos de madera aserrada de Pinus taeda, complementada por servicios de valor agregado para satisfacer la demanda de clientes técnicos y particulares.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold text-center text-gray-900 mb-6">Mix de Oferta (Productos y Servicios)</h3>
+                    <p class="text-gray-700 text-center mb-4">Este gráfico visualiza la composición de la oferta del aserradero, equilibrando productos de volumen con servicios especializados de alto valor.</p>
+                    <div class="chart-container">
+                        <canvas id="productoChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">Detalle de la Oferta</h3>
+                    <h4 class="text-lg font-semibold text-blue-700">Productos Principales:</h4>
+                    <ul class="list-disc list-inside text-gray-700 space-y-1 mb-4">
+                        <li>Tablas y Tablas Cepilladas</li>
+                        <li>Vigas y Piezas a Medida</li>
+                        <li>Piezas clasificadas por especie, secado y calidad</li>
+                    </ul>
+                    <h4 class="text-lg font-semibold text-blue-700">Servicios Asociados:</h4>
+                    <ul class="list-disc list-inside text-gray-700 space-y-1">
+                        <li>Corte a medida (Custom-cut)</li>
+                        <li>Calibrado y Cepillado</li>
+                        <li>Secado por cámara (Opcional)</li>
+                        <li>Tratamiento preservante y Logística</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="proceso" class="min-h-screen py-16">
+            <h2 class="text-4xl font-bold text-center mb-12 text-gray-900">Proceso Productivo</h2>
+            <p class="text-xl text-center text-gray-700 max-w-3xl mx-auto mb-12">El flujo de producción está diseñado para maximizar la eficiencia en el procesamiento de rollos finos, desde la recepción de la materia prima hasta el despacho del producto terminado y embalado.</p>
+            
+            <div class="bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-bold text-gray-900 mb-8 text-center">Flujo Simplificado del Aserradero</h3>
+                <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-2 overflow-x-auto p-4">
+                    
+                    <div class="text-center p-4 bg-gray-100 rounded-lg shadow-sm w-40 h-24 flex items-center justify-center">
+                        <span class="font-medium">1. Recepción y Clasificación</span>
+                    </div>
+                    <div class="text-2xl font-bold text-blue-500 transform rotate-90 md:rotate-0">&rarr;</div>
+                    
+                    <div class="text-center p-4 bg-gray-100 rounded-lg shadow-sm w-40 h-24 flex items-center justify-center">
+                        <span class="font-medium">2. Aserrado Primario</span>
+                    </div>
+                    <div class="text-2xl font-bold text-blue-500 transform rotate-90 md:rotate-0">&rarr;</div>
+
+                    <div class="text-center p-4 bg-gray-100 rounded-lg shadow-sm w-40 h-24 flex items-center justify-center">
+                        <span class="font-medium">3. Secado en Cámara</span>
+                    </div>
+                    <div class="text-2xl font-bold text-blue-500 transform rotate-90 md:rotate-0">&rarr;</div>
+
+                    <div class="text-center p-4 bg-gray-100 rounded-lg shadow-sm w-40 h-24 flex items-center justify-center">
+                        <span class="font-medium">4. Cepillado / Corte a Medida</span>
+                    </div>
+                    <div class="text-2xl font-bold text-blue-500 transform rotate-90 md:rotate-0">&rarr;</div>
+
+                    <div class="text-center p-4 bg-blue-100 border-2 border-blue-500 rounded-lg shadow-sm w-40 h-24 flex items-center justify-center">
+                        <span class="font-semibold text-blue-800">5. Embalaje y Despacho</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-gray-300 p-8 mt-16">
+        <div class="container mx-auto max-w-6xl text-center">
+            <p>&copy; 2025 Erick Kurt Kostlin. Aplicación interactiva generada basada en el "Proyecto Final: Aserradero de Tipo Rollo Finos".</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const navLinks = document.querySelectorAll('a[href^="#"]');
+            navLinks.forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+            const swotData = {
+                f: [
+                    "Conocimiento técnico en electromecánica.",
+                    "Ubicación estratégica en zona industrial (Eldorado).",
+                    "Acceso a servicios (asfalto, energía).",
+                    "Mano de obra con cultura de aserrío disponible."
+                ],
+                o: [
+                    "Creciente demanda de madera de calidad y seca.",
+                    "Expansión del mercado B2B (construcción).",
+                    "Posibilidad de exportación a mercados regionales.",
+                    "Demanda de productos con valor agregado (cepillado, secado)."
+                ],
+                d: [
+                    "Alta inversión inicial en maquinaria.",
+                    "Capital de trabajo inicial limitado.",
+                    "Ser un nuevo jugador en un mercado establecido.",
+                    "Dependencia de la logística de terceros para largas distancias."
+                ],
+                a: [
+                    "Alta competencia de aserraderos existentes en Misiones.",
+                    "Volatilidad en el precio de la materia prima (rollos).",
+                    "Inflación y costos operativos crecientes.",
+                    "Regulaciones ambientales y normativas."
+                ]
+            };
+
+            const swotButtons = document.querySelectorAll('.swot-btn');
+            const swotContent = document.getElementById('swot-content');
+
+            function updateSwot(type) {
+                swotContent.innerHTML = '';
+                swotData[type].forEach(text => {
+                    const li = document.createElement('li');
+                    li.textContent = text;
+                    swotContent.appendChild(li);
+                });
+
+                swotButtons.forEach(btn => {
+                    btn.classList.remove('bg-blue-600', 'text-white');
+                    btn.classList.add('bg-white', 'text-gray-700');
+                    if (btn.dataset.swot === type) {
+                        btn.classList.add('bg-blue-600', 'text-white');
+                        btn.classList.remove('bg-white', 'text-gray-700');
+                    }
+                });
+            }
+            updateSwot('f');
+
+            swotButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    updateSwot(btn.dataset.swot);
+                });
+            });
+
+            const chartTooltipOptions = {
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                const item = tooltipItems[0];
+                                let label = item.chart.data.labels[item.dataIndex];
+                                if (Array.isArray(label)) {
+                                  return label.join(' ');
+                                } else {
+                                  return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            const ctxCanal = document.getElementById('canalChart');
+            if (ctxCanal) {
+                new Chart(ctxCanal, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Canal B2B (Constructoras, etc.)', 'Canal B2C (Particulares)'],
+                        datasets: [{
+                            label: 'Distribución de Ventas',
+                            data: [70, 30],
+                            backgroundColor: ['#2563eb', '#374151'],
+                            borderColor: '#f3f4f6',
+                            borderWidth: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        ...chartTooltipOptions,
+                        plugins: {
+                            ...chartTooltipOptions.plugins,
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+
+            const ctxPrecio = document.getElementById('precioChart');
+            if (ctxPrecio) {
+                new Chart(ctxPrecio, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Precio Base', 'Descuento > 10 m³', 'Descuento > 30 m³'],
+                        datasets: [{
+                            label: 'Descuento Aplicado (%)',
+                            data: [0, 5, 10],
+                            backgroundColor: ['#9ca3af', '#60a5fa', '#2563eb'],
+                            borderColor: '#1f2937',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        ...chartTooltipOptions,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%'
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            ...chartTooltipOptions.plugins,
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+
+            const ctxProducto = document.getElementById('productoChart');
+            if (ctxProducto) {
+                new Chart(ctxProducto, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Tablas y Vigas (Volumen)', 'Cortes a Medida (Valor)', 'Servicios (Secado, Cepillado)', 'Molduras y Otros'],
+                        datasets: [{
+                            label: 'Mix de Oferta',
+                            data: [45, 25, 20, 10],
+                            backgroundColor: [
+                                '#2563eb',
+                                '#60a5fa',
+                                '#374151',
+                                '#9ca3af'
+                            ],
+                            borderColor: '#f3f4f6',
+                            borderWidth: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        ...chartTooltipOptions,
+                        plugins: {
+                            ...chartTooltipOptions.plugins,
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
